@@ -1,13 +1,14 @@
 import OfferCard from "./components/OfferCard";
 import VisitTracker from "./components/VisitTracker";
 import OnlineUsers from "./components/OnlineUsers";
+import connectDB from "@/lib/mongodb";
+import Offer from "@/lib/models/Offer";
 
 async function getOffers() {
   try {
-    const base = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
-    const res = await fetch(`${base}/api/offers`, { cache: "no-store" });
-    if (!res.ok) return [];
-    return res.json();
+    await connectDB();
+    const offers = await Offer.find({ isActive: true }).sort({ order: 1 }).lean();
+    return offers.map((o) => ({ ...o, _id: String(o._id) }));
   } catch {
     return [];
   }
