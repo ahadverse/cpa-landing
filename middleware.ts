@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 export function middleware(request: NextRequest) {
-  const { pathname, method } = request.nextUrl;
+  const { pathname } = request.nextUrl;
   const token = request.cookies.get('admin_token')?.value;
   const adminPassword = process.env.ADMIN_PASSWORD;
   const isAuthenticated = token === adminPassword;

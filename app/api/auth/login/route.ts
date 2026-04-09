@@ -1,17 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { createHash } from 'crypto';
 import { cookies } from 'next/headers';
+import connectDB from '@/lib/mongodb';
+import User from '@/lib/models/User';
 
 export async function POST(request: NextRequest) {
   try {
-    const { password } = await request.json();
-    const adminPassword = process.env.ADMIN_PASSWORD;
+    const { username, password } = await request.json();
 
-    if (!adminPassword || password !== adminPassword) {
-      return NextResponse.json({ error: 'Invalid password' }, { status: 401 });
+    await connectDB();
+    const passwordHash = createHash('sha256').update(password).digest('hex');
+    const user = await User.findOne({ username, passwordHash });
+
+    if (!user) {
+      return NextResponse.json({ error: 'Invalid username or password' }, { status: 401 });
     }
 
     const cookieStore = await cookies();
-    cookieStore.set('admin_token', adminPassword, {
+    cookieStore.set('admin_token', process.env.ADMIN_PASSWORD!, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',

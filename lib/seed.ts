@@ -1,5 +1,19 @@
+import fs from 'fs';
+import path from 'path';
+
+// Load .env.local since ts-node doesn't do it automatically
+const envFile = path.join(__dirname, '..', '.env.local');
+if (fs.existsSync(envFile)) {
+  for (const line of fs.readFileSync(envFile, 'utf-8').split('\n')) {
+    const m = line.match(/^([^#=][^=]*)=(.*)$/);
+    if (m) process.env[m[1].trim()] = m[2].trim();
+  }
+}
+
 import mongoose from 'mongoose';
+import { createHash } from 'crypto';
 import Offer from './models/Offer';
+import User from './models/User';
 
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb+srv://your-connection-string-here';
 
@@ -98,9 +112,21 @@ const offers = [
 
 async function seed() {
   await mongoose.connect(MONGODB_URI);
+
+  // Seed offers
   await Offer.deleteMany({});
   await Offer.insertMany(offers);
   console.log('Seeded 10 offers');
+
+  // Seed admin user
+  const username = process.env.ADMIN_USER || 'admin';
+  const password = process.env.ADMIN_PASS || 'admin123';
+  const passwordHash = createHash('sha256').update(password).digest('hex');
+
+  await User.deleteMany({});
+  await User.create({ username, passwordHash });
+  console.log(`Seeded admin user → username: ${username}  password: ${password}`);
+
   await mongoose.disconnect();
 }
 

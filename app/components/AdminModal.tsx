@@ -12,8 +12,15 @@ interface OfferForm {
   isActive: boolean;
 }
 
-interface Offer extends OfferForm {
+interface Offer {
   _id: string;
+  title: string;
+  subtitle: string;
+  imageUrl: string;
+  affiliateLink: string;
+  badge: 'HOT' | 'NEW' | null;
+  order: number;
+  isActive: boolean;
 }
 
 interface AdminModalProps {

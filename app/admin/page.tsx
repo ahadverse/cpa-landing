@@ -24,9 +24,16 @@ async function getAdminData() {
     })
   );
 
+  const topCountries = await Analytics.aggregate([
+    { $match: { type: 'site_visit' } },
+    { $group: { _id: '$country', visits: { $sum: 1 } } },
+    { $sort: { visits: -1 } },
+    { $limit: 10 },
+  ]).then((rows) => rows.map((r) => ({ country: r._id as string, visits: r.visits as number })));
+
   return {
     offers: offers.map((o) => ({ ...o, _id: String(o._id) })),
-    summary: { totalVisits, todayVisits, perOffer },
+    summary: { totalVisits, todayVisits, perOffer, topCountries },
   };
 }
 
