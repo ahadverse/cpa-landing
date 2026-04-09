@@ -34,7 +34,14 @@ export async function GET() {
       { $limit: 10 },
     ]).then((rows) => rows.map((r) => ({ country: r._id as string, visits: r.visits as number })));
 
-    return NextResponse.json({ totalVisits, todayVisits, perOffer, topCountries });
+    const topClickCountries = await Analytics.aggregate([
+      { $match: { type: 'click' } },
+      { $group: { _id: '$country', clicks: { $sum: 1 } } },
+      { $sort: { clicks: -1 } },
+      { $limit: 10 },
+    ]).then((rows) => rows.map((r) => ({ country: r._id as string, clicks: r.clicks as number })));
+
+    return NextResponse.json({ totalVisits, todayVisits, perOffer, topCountries, topClickCountries });
   } catch (error) {
     return NextResponse.json({ error: 'Failed to fetch summary' }, { status: 500 });
   }

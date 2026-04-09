@@ -28,11 +28,17 @@ interface TopCountry {
   visits: number;
 }
 
+interface TopClickCountry {
+  country: string;
+  clicks: number;
+}
+
 interface Summary {
   totalVisits: number;
   todayVisits: number;
   perOffer: PerOffer[];
   topCountries: TopCountry[];
+  topClickCountries: TopClickCountry[];
 }
 
 interface Props {
@@ -186,34 +192,69 @@ export default function AdminClient({ offers: initialOffers, summary }: Props) {
                 </table>
               </div>
 
-              {/* Countries table */}
-              <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-x-auto">
-                <div className="px-5 py-4 border-b border-gray-100">
-                  <h3 className="text-sm font-bold text-gray-900">Top Countries</h3>
-                </div>
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-gray-100 text-left text-gray-500 text-xs uppercase tracking-wide">
-                      <th className="px-5 py-3">Country</th>
-                      <th className="px-5 py-3 text-right">Visits</th>
-                      <th className="px-5 py-3 text-right">% of Total</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {summary.topCountries.map((row) => (
-                      <tr key={row.country} className="border-b border-gray-50 hover:bg-gray-50">
-                        <td className="px-5 py-3 font-medium text-gray-900">{row.country}</td>
-                        <td className="px-5 py-3 text-right text-gray-600">{row.visits}</td>
-                        <td className="px-5 py-3 text-right font-semibold text-gray-700">
-                          {summary.totalVisits > 0 ? ((row.visits / summary.totalVisits) * 100).toFixed(1) : '0.0'}%
-                        </td>
+              {/* Countries tables side by side */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                {/* Visits by country */}
+                <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-x-auto">
+                  <div className="px-5 py-4 border-b border-gray-100">
+                    <h3 className="text-sm font-bold text-gray-900">Top Countries — Visits</h3>
+                  </div>
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b border-gray-100 text-left text-gray-500 text-xs uppercase tracking-wide">
+                        <th className="px-5 py-3">Country</th>
+                        <th className="px-5 py-3 text-right">Visits</th>
+                        <th className="px-5 py-3 text-right">%</th>
                       </tr>
-                    ))}
-                    {summary.topCountries.length === 0 && (
-                      <tr><td colSpan={3} className="px-5 py-8 text-center text-gray-400">No data yet</td></tr>
-                    )}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {summary.topCountries.map((row) => (
+                        <tr key={row.country} className="border-b border-gray-50 hover:bg-gray-50">
+                          <td className="px-5 py-3 font-medium text-gray-900">{row.country}</td>
+                          <td className="px-5 py-3 text-right text-gray-600">{row.visits}</td>
+                          <td className="px-5 py-3 text-right font-semibold text-gray-700">
+                            {summary.totalVisits > 0 ? ((row.visits / summary.totalVisits) * 100).toFixed(1) : '0.0'}%
+                          </td>
+                        </tr>
+                      ))}
+                      {summary.topCountries.length === 0 && (
+                        <tr><td colSpan={3} className="px-5 py-8 text-center text-gray-400">No data yet</td></tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Clicks by country */}
+                <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-x-auto">
+                  <div className="px-5 py-4 border-b border-gray-100">
+                    <h3 className="text-sm font-bold text-gray-900">Top Countries — Clicks</h3>
+                  </div>
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b border-gray-100 text-left text-gray-500 text-xs uppercase tracking-wide">
+                        <th className="px-5 py-3">Country</th>
+                        <th className="px-5 py-3 text-right">Clicks</th>
+                        <th className="px-5 py-3 text-right">%</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {summary.topClickCountries.map((row) => (
+                        <tr key={row.country} className="border-b border-gray-50 hover:bg-gray-50">
+                          <td className="px-5 py-3 font-medium text-gray-900">{row.country}</td>
+                          <td className="px-5 py-3 text-right text-gray-600">{row.clicks}</td>
+                          <td className="px-5 py-3 text-right font-semibold text-[#E8002D]">
+                            {totalClicks > 0 ? ((row.clicks / totalClicks) * 100).toFixed(1) : '0.0'}%
+                          </td>
+                        </tr>
+                      ))}
+                      {summary.topClickCountries.length === 0 && (
+                        <tr><td colSpan={3} className="px-5 py-8 text-center text-gray-400">No data yet</td></tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+
               </div>
             </>
           )}
